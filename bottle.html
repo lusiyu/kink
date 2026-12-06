@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>性瘾瓶</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: #030712;
+      color: #f9fafb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #111827 0%, #030712 60%);
+    }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; border: 0; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .hidden { display: none !important; }
+
+    .top-nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15, 6, 24, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #2e1a47;
+      padding: 10px 16px;
+    }
+    .nav-inner {
+      max-width: 680px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-weight: 700; font-size: 15px;
+      background: linear-gradient(135deg, #f9a8d4, #e879f9);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      text-decoration: none;
+    }
+    .dropdown { position: relative; }
+    .dropdown-btn {
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(236, 72, 153, 0.15);
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      color: #f9a8d4; font-size: 13px;
+    }
+    .dropdown-menu {
+      display: none; position: absolute; right: 0; top: calc(100% + 6px);
+      min-width: 160px; background: #1a0b2e;
+      border: 1px solid #2e1a47; border-radius: 12px;
+      padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    }
+    .dropdown-menu.open { display: block; }
+    .dropdown-menu a {
+      display: block; padding: 9px 14px; border-radius: 8px;
+      color: #e2e8f0; text-decoration: none; font-size: 14px;
+    }
+    .dropdown-menu a:hover { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; }
+
+    .page { width: min(100% - 28px, 680px); margin: 0 auto; padding: 28px 0 48px; }
+    .card {
+      background: rgba(17, 24, 39, .92);
+      border: 1px solid #263244;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .22);
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(24px, 6vw, 32px); }
+    .muted { color: #9ca3af; }
+    .small { font-size: 13px; }
+    .center { text-align: center; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 12px; padding: 12px 16px; background: #374151;
+    }
+    .button.primary { background: #db2777; }
+    .button.primary:hover:not(:disabled) { background: #ec4899; }
+    .button.full { width: 100%; }
+    .bottle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px 12px;
+      margin: 22px 0;
+    }
+    .bottle-wrap { display: flex; flex-direction: column; align-items: center; }
+    .bottle-cap {
+      width: 40px; height: 10px;
+      border-radius: 5px 5px 2px 2px;
+      background: #0ea5e9;
+    }
+    .bottle {
+      position: relative; width: 58px; height: 104px;
+      margin-top: 3px; overflow: hidden;
+      border: 2px solid #38bdf8;
+      border-radius: 7px 7px 15px 15px;
+      background: rgba(15, 23, 42, .65);
+      touch-action: none; user-select: none;
+    }
+    .liquid {
+      position: absolute; right: 0; bottom: 0; left: 0;
+      min-height: 0; background: #ec4899;
+      transition: height .08s linear;
+    }
+    .liquid.edging { background: #7c3aed; }
+    .liquid.overflow { background: #be185d; }
+    .bottle-label {
+      max-width: 100%; margin-top: 8px;
+      overflow-wrap: anywhere; text-align: center;
+      font-size: 12px; line-height: 1.4;
+    }
+    .bottle-percent { margin-top: 3px; color: #f472b6; font-size: 12px; }
+    .footer-note {
+      margin-top: 18px; color: #6b7280; font-size: 12px;
+      line-height: 1.6; text-align: center;
+    }
+    @media (max-width: 420px) {
+      .bottle { width: 52px; height: 96px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <a href="license.html" class="nav-logo">色批驾照中心</a>
+      <div class="dropdown">
+        <button class="dropdown-btn" type="button" onclick="toggleDropdown(event)">更多玩法 ▾</button>
+        <div class="dropdown-menu" id="dropdownMenu">
+          <a href="https://cute-sprinkles-b8bc5e.netlify.app" onclick="location.href='https://cute-sprinkles-b8bc5e.netlify.app'; return false;">性瘾瓶</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page">
+    <section class="card center">
+      <h1>性瘾瓶</h1>
+      <p class="muted">上下拖动瓶子调整水位。90–96% 为「寸止」，超过 100% 为「溢出」。</p>
+      <div id="bottleGrid" class="bottle-grid"></div>
+      <button class="button primary full" type="button" onclick="randomFill()">随机填充</button>
+      <button class="button full" type="button" style="margin-top:10px" onclick="resetBottles()">全部清空</button>
+      <p class="footer-note">数据仅保存在当前浏览器。请尊重边界。</p>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+    const ITEMS = [
+      "想被寸止", "喜欢被吊胃口", "想被绑起来", "喜欢被命令",
+      "想被看着高潮", "喜欢角色扮演", "想被蒙眼", "喜欢轻度疼痛",
+      "想被言语调教", "喜欢被夸奖", "想被压在下面", "喜欢被支配",
+      "想自己来", "喜欢被远程控制", "想被多人", "喜欢异地连麦"
+    ];
+
+    const STORAGE_KEY = "sexaddict_bottle";
+    let levels = {};
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        levels = raw ? JSON.parse(raw) : {};
+      } catch { levels = {}; }
+    }
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(levels)); } catch {}
+    }
+
+    function render() {
+      const grid = document.getElementById("bottleGrid");
+      grid.replaceChildren();
+      ITEMS.forEach((name, i) => {
+        const val = levels[i] ?? 50;
+        const wrap = document.createElement("div");
+        wrap.className = "bottle-wrap";
+        const cap = document.createElement("div");
+        cap.className = "bottle-cap";
+        const bottle = document.createElement("div");
+        bottle.className = "bottle";
+        const liquid = document.createElement("div");
+        liquid.className = "liquid";
+        bottle.appendChild(liquid);
+        const label = document.createElement("div");
+        label.className = "bottle-label";
+        label.textContent = name;
+        const percent = document.createElement("div");
+        percent.className = "bottle-percent";
+        wrap.append(cap, bottle, label, percent);
+        grid.appendChild(wrap);
+
+        const update = (v) => {
+          v = Math.max(0, Math.min(110, v));
+          levels[i] = v;
+          liquid.style.height = Math.min(v, 100) + "%";
+          liquid.classList.toggle("edging", v >= 90 && v <= 96);
+          liquid.classList.toggle("overflow", v >= 100);
+          percent.textContent = Math.round(v) + "%";
+          save();
+        };
+        update(val);
+
+        let dragging = false;
+        bottle.addEventListener("pointerdown", e => {
+          dragging = true;
+          bottle.setPointerCapture(e.pointerId);
+          setFromY(e.clientY);
+        });
+        bottle.addEventListener("pointermove", e => {
+          if (dragging) setFromY(e.clientY);
+        });
+        bottle.addEventListener("pointerup", () => dragging = false);
+        bottle.addEventListener("pointercancel", () => dragging = false);
+
+        function setFromY(clientY) {
+          const rect = bottle.getBoundingClientRect();
+          let value = 100 - ((clientY - rect.top) / rect.height) * 100;
+          update(value);
+        }
+      });
+    }
+
+    function randomFill() {
+      ITEMS.forEach((_, i) => levels[i] = Math.floor(Math.random() * 110));
+      save();
+      render();
+    }
+
+    function resetBottles() {
+      if (!confirm("确定清空所有水位吗？")) return;
+      levels = {};
+      save();
+      render();
+    }
+
+    function toggleDropdown(e) {
+      e.stopPropagation();
+      document.getElementById("dropdownMenu").classList.toggle("open");
+    }
+    document.addEventListener("click", () => {
+      const menu = document.getElementById("dropdownMenu");
+      if (menu) menu.classList.remove("open");
+    });
+
+    load();
+    render();
+  </script>
+</body>
+</html>

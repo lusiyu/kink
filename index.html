@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#1a0b2e">
+  <title>色批驾照中心</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f0618;
+      --card: #1a0b2e;
+      --pink: #ec4899;
+      --pink-light: #f472b6;
+      --purple: #a855f7;
+      --purple-deep: #7c3aed;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #2e1a47;
+      --success: #34d399;
+      --warn: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(ellipse at top, #1e0b36 0%, #0f0618 60%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== Layout ===== */
+    .page {
+      width: min(100% - 24px, 520px);
+      margin: 0 auto;
+      padding: 20px 0 60px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .logo {
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      color: var(--pink-light);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      opacity: 0.85;
+    }
+
+    h1 {
+      font-size: clamp(26px, 7vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #f9a8d4, #e879f9, #c084fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 18px 0 24px;
+    }
+
+    .chip {
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(236, 72, 153, 0.12);
+      border: 1px solid rgba(236, 72, 153, 0.25);
+      color: #f9a8d4;
+    }
+
+    /* ===== Cards ===== */
+    .card {
+      background: rgba(26, 11, 46, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ===== Gender / Mode ===== */
+    .gender-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .gender-btn {
+      padding: 14px;
+      border-radius: 14px;
+      background: #160825;
+      border: 1px solid var(--border);
+      font-size: 16px;
+      transition: all 0.15s;
+    }
+
+    .gender-btn.active {
+      background: linear-gradient(135deg, #db2777, #a855f7);
+      border-color: transparent;
+      box-shadow: 0 0 20px rgba(236, 72, 153, 0.35);
+    }
+
+    .mode-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .mode-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #160825;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-item.active {
+      border-color: var(--pink);
+      background: rgba(236, 72, 153, 0.1);
+    }
+
+    .mode-item input { display: none; }
+
+    .mode-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #64748b;
+      margin-top: 2px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .mode-item.active .mode-radio {
+      border-color: var(--pink);
+    }
+
+    .mode-item.active .mode-radio::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--pink);
+    }
+
+    .mode-title { font-weight: 600; font-size: 15px; }
+    .mode-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .primary-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #db2777, #9333ea);
+      color: white;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 25px rgba(219, 39, 119, 0.4);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      background: #160825;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    /* ===== Selection Stage ===== */
+    .progress-bar {
+      height: 6px;
+      background: #160825;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ec4899, #a855f7);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .level-badge {
+      color: var(--pink-light);
+      font-weight: 600;
+    }
+
+    
+    .cat-block { margin-bottom: 22px; }
+    .cat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; }
+    .cat-name { font-size: 15px; font-weight: 600; }
+    .sticky-bar { position: sticky; bottom: 0; left: 0; right: 0; padding: 12px 0 16px; background: linear-gradient(to top, #0f0618 70%, transparent); z-index: 20; }
+
+    .category-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .random-btn {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      color: #c4b5fd;
+    }
+
+    .tag-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: #160825;
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .tag.selected {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(168, 85, 247, 0.25));
+      border-color: var(--pink);
+      color: #f9a8d4;
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.2);
+    }
+
+    .stage-actions {
+      margin-top: 24px;
+      display: grid;
+      gap: 10px;
+    }
+
+    /* ===== Stamp Stage ===== */
+    .stamp-area {
+      text-align: center;
+      padding: 10px 0 20px;
+    }
+
+    .stamp-hint {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .power-wrap {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 28px;
+    }
+
+    .power-ring {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        #334155 0%,
+        #334155 100%
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .power-ring::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: var(--card);
+    }
+
+    .power-center {
+      position: relative;
+      z-index: 2;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--pink-light);
+    }
+
+    .power-label {
+      position: absolute;
+      bottom: -28px;
+      left: 0;
+      right: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .sweet-zone {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hold-btn {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #db2777, #7c3aed);
+      box-shadow:
+        0 0 0 6px rgba(236, 72, 153, 0.15),
+        0 12px 40px rgba(219, 39, 119, 0.4);
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.1s;
+    }
+
+    .hold-btn:active,
+    .hold-btn.holding {
+      transform: scale(0.96);
+    }
+
+    .stamp-result {
+      margin-top: 20px;
+      font-size: 16px;
+      font-weight: 600;
+      min-height: 28px;
+    }
+
+    .stamp-result.perfect { color: var(--success); }
+    .stamp-result.edge { color: #c4b5fd; }
+    .stamp-result.early { color: var(--warn); }
+    .stamp-result.overflow { color: #f87171; }
+
+    /* ===== Result Stage ===== */
+    .license-preview {
+      margin: 0 auto 20px;
+      max-width: 340px;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+      display: block;
+    }
+
+    .result-title {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .result-title .rank {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .result-title h2 {
+      font-size: 22px;
+      background: linear-gradient(135deg, #f9a8d4, #e879f9);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 24px;
+      line-height: 1.6;
+    }
+
+    /* Age gate */
+    .age-gate {
+      text-align: center;
+      padding: 40px 22px;
+    }
+
+    .age-gate h1 {
+      margin-bottom: 12px;
+    }
+
+    .age-gate p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 400px) {
+      .page { width: min(100% - 16px, 520px); }
+      .card { padding: 16px; }
+      .tag { padding: 8px 12px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航条 -->
+  <nav style="position:sticky;top:0;z-index:100;background:#0f0618;border-bottom:1px solid #2e1a47;padding:10px 16px;">
+    <div style="max-width:560px;margin:0 auto;display:flex;align-items:center;gap:16px;overflow-x:auto;">
+      <button type="button"
+         onclick="window.location.href = 'https://cute-sprinkles-b8bc5e.netlify.app';"
+         style="color:#f9a8d4;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;padding:6px 12px;border-radius:8px;background:rgba(236,72,153,0.12);cursor:pointer;border:none;">
+        性瘾瓶
+      </button>
+    </div>
+  </nav>
+
+  <main class="page">
+
+    <!-- ===== Age Gate ===== -->
+    <section id="ageGate" class="card age-gate">
+      <div class="logo">LICENSE CENTER</div>
+      <h1>色批驾照中心</h1>
+      <p style="margin-top:16px">勾选符合的项目 → 亲手盖章 → 领驾照</p>
+      <div class="tags-row" style="margin-top:20px">
+        <span class="chip">18岁以上</span>
+        <span class="chip">免注册</span>
+        <span class="chip">只存在本机</span>
+      </div>
+      <p style="font-size:13px;margin:20px 0 28px;color:#94a3b8">
+        内容涉及成人主题。请确认你已年满 18 周岁，并仅在尊重、自愿和安全的前提下使用。
+      </p>
+      <button class="primary-btn" type="button" onclick="enterApp()">我已年满 18 周岁，继续</button>
+      <p class="footer-note">年龄确认仅为提示，不构成实际验证。所有数据只保存在当前浏览器。</p>
+    </section>
+
+    <!-- ===== Start Stage ===== -->
+    <section id="stageStart" class="hidden">
+      <div class="header">
+        <div class="logo">LICENSE CENTER</div>
+        <h1>色批驾照中心</h1>
+        <p class="subtitle">选好、蓄满、亲手盖章</p>
+      </div>
+
+      <div class="card">
+        <div class="mode-list">
+          <label class="mode-item active" data-mode="solo">
+            <input type="radio" name="mode" value="solo" checked>
+            <div class="mode-radio"></div>
+            <div>
+              <div class="mode-title">一个人</div>
+              <div class="mode-desc">自己选，自己盖</div>
+            </div>
+          </label>
+          <label class="mode-item" data-mode="other">
+            <input type="radio" name="mode" value="other">
+            <div class="mode-radio"></div>
+            <div>
+              <div class="mode-title">让 TA 来选</div>
+              <div class="mode-desc">生成链接发给对方，对方帮你勾选</div>
+            </div>
+          </label>
+          <label class="mode-item" data-mode="guess">
+            <input type="radio" name="mode" value="guess">
+            <div class="mode-radio"></div>
+            <div>
+              <div class="mode-title">互猜</div>
+              <div class="mode-desc">互相猜测对方的选择</div>
+            </div>
+          </label>
+        </div>
+
+        <div style="font-size:13px;color:var(--muted);margin-bottom:10px">性别（显示在卡片上）</div>
+        <div class="gender-switch">
+          <button class="gender-btn active" type="button" data-gender="男" onclick="setGender(this)">男</button>
+          <button class="gender-btn" type="button" data-gender="女" onclick="setGender(this)">女</button>
+        </div>
+
+        <button class="primary-btn" type="button" onclick="onStartClick()">开始</button>
+        <p class="footer-note" style="margin-top:16px">选的内容只留在这台设备里，不会发到任何地方。</p>
+      </div>
+    </section>
+
+    <!-- Share for 让TA来选 -->
+    <section id="stageShareOther" class="hidden">
+      <div class="header">
+        <div class="logo">INVITE</div>
+        <h1 style="font-size:22px">发给 TA 来选</h1>
+        <p class="subtitle">把链接发给对方，对方打开后可直接帮你勾选</p>
+      </div>
+      <div class="card">
+        <p style="font-size:14px;color:var(--muted);margin-bottom:12px;line-height:1.6">
+          对方打开链接后进入选择页，帮你勾选并盖章。<br>
+          完成后让对方把「结果页的分享链接」发回给你即可查看。
+        </p>
+        <div id="inviteLinkBox" style="background:#160825;border:1px solid var(--border);border-radius:12px;padding:12px;word-break:break-all;font-size:13px;color:#e2e8f0;margin-bottom:14px">—</div>
+        <button class="primary-btn" type="button" onclick="copyInviteLink()">复制邀请链接</button>
+        <button class="secondary-btn" type="button" onclick="backToStartFromInvite()">返回</button>
+        <p class="footer-note">链接不含隐私内容，只有「帮对方选」模式和性别。</p>
+      </div>
+    </section>
+
+    <!-- ===== Select Stage ===== -->
+    <section id="stageSelect" class="hidden">
+      <div class="header">
+        <div class="logo">STEP 01</div>
+        <h1 style="font-size:24px">勾选符合的项目</h1>
+      </div>
+
+      <div class="card">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="progress-meta">
+          <span>已选 <strong id="selectedCount" style="color:var(--pink-light)">0</strong> 项</span>
+          <span class="level-badge" id="levelText">预备役</span>
+        </div>
+
+        <div id="categories"></div>
+
+        <div class="sticky-bar">
+          <button class="primary-btn" type="button" id="btnToStamp" onclick="goToStamp()" disabled>
+            下一步：亲手盖章
+          </button>
+          <button class="secondary-btn" type="button" onclick="backToStart()">返回</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Stamp Stage ===== -->
+    <section id="stageStamp" class="hidden">
+      <div class="header">
+        <div class="logo">STEP 02</div>
+        <h1 style="font-size:24px">上传照片 · 亲手盖章</h1>
+      </div>
+
+      <div class="card">
+        <p class="stamp-hint" style="text-align:center;margin-bottom:16px">
+          1. 上传一张自己的照片（可选）<br>
+          2. 在照片区域 <strong>长按 3 秒</strong>，章会盖在你按的位置
+        </p>
+
+        <div style="text-align:center;margin-bottom:14px">
+          <label class="secondary-btn" style="display:inline-block;width:auto;padding:10px 18px;cursor:pointer">
+            上传照片
+            <input type="file" id="photoInput" accept="image/*" style="display:none">
+          </label>
+          <button class="secondary-btn" type="button" id="clearPhotoBtn" style="display:none;width:auto;padding:10px 14px;margin-left:8px" onclick="clearPhoto()">清除照片</button>
+        </div>
+
+        <div id="stampPreviewWrap" style="position:relative;max-width:340px;margin:0 auto 12px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#160825;user-select:none;touch-action:none">
+          <canvas id="stampPreviewCanvas" width="680" height="420" style="width:100%;height:auto;display:block"></canvas>
+          <div id="longPressHint" style="position:absolute;left:0;right:0;bottom:0;padding:10px;background:rgba(0,0,0,.55);color:#f9a8d4;font-size:13px;text-align:center;pointer-events:none">
+            在照片区域长按 3 秒盖章
+          </div>
+          <div id="pressProgress" style="display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;border:3px solid rgba(236,72,153,.4);pointer-events:none">
+            <div id="pressProgressFill" style="width:100%;height:100%;border-radius:50%;background:conic-gradient(#ec4899 0%, transparent 0%);"></div>
+          </div>
+        </div>
+
+        <div class="stamp-result" id="stampResult" style="text-align:center"></div>
+
+        <div class="stage-actions">
+          <button class="primary-btn" type="button" id="btnToResult" onclick="goToResult()" disabled>
+            生成驾照
+          </button>
+          <button class="secondary-btn" type="button" onclick="backToSelect()">返回修改选择</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Result Stage ===== -->
+    <section id="stageResult" class="hidden">
+      <div class="header">
+        <div class="logo">YOUR LICENSE</div>
+        <div class="result-title">
+          <div class="rank" id="resultRank">色批驾照</div>
+          <h2 id="resultTitle">—</h2>
+        </div>
+      </div>
+
+      <div class="license-preview">
+        <canvas id="licenseCanvas" width="680" height="420"></canvas>
+      </div>
+
+      <div class="card">
+        <button class="primary-btn" type="button" onclick="downloadLicense()">下载驾照图片</button>
+        <button class="secondary-btn" type="button" onclick="copyShareLink()">复制分享链接</button>
+        <button class="secondary-btn" type="button" onclick="restart()">重新开始</button>
+        <p class="footer-note">
+          分享链接不会包含你的名字。<br>
+          请尊重彼此边界，任何互动都应建立在明确自愿同意之上。
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    "use strict";
+
+    // ========== Data ==========
+    const CATEGORIES = [
+      {
+        name: "找色色资源",
+        items: [
+          "搜索框里全是黄词","有自己的私藏资源库","存的收藏都是色色内容","爱看女性向AV","一直追听某个音声主播",
+          "就好调教材的小说","男性向AV也照看","比起冲更看重剧情","爱的题材分得特别细","看剧里的床戏有反应",
+          "色情图片一刷到就来感觉","沉迷VR片","黄文能让我读到天明","本命作者出新必买","成人片能让我湿个透",
+          "搞黄另有一个专用账号","一到大促就买爆","把自己的性癖列成过表","爱看情色小说的文笔","同一部能看几十遍",
+          "爱看番剧的福利回","为本命作品花钱不手软","看个试看就满足了","沉迷剧情向音声","动笔写过色情小说",
+          "小黄圈越看越停不住","听着ASMR睡着","就好看绿帽题材","看BL也会有感觉","成人片看得比连续剧还多",
+          "每天都要查新作","色情声音一入耳就流水","通关过好几部黄油","直接快进到精彩部分","听音声会跟着节奏动",
+          "疯狂收回人本","评论区全看完才敢买","囤了一堆色情音声","爱听舔耳音声","就好色情小说这口",
+          "选漫画先看表情","擦边账号一关注就是一堆","按题材分文件夹存","只看标题就下单","刷到黄漫广告就停住",
+          "有中意的成人片男演员","得听色情音声才能入睡","就好色情漫画这口","狂看女性向黄漫","爱看别人的经验贴"
+        ]
+      },
+      {
+        name: "捆绑·蒙眼·憋着",
+        items: [
+          "想被丝带绑起来","想用龟甲式绳法绑我","被绑着高潮好几次","把我绑在一旁很对胃口",
+          "戴上眼罩卧室秒变异世界","一被绑就变乖","想让链条把我锁住","想被按住双手举过头","想让手铐把我固定在床头",
+          "在研究绳艺","想让保鲜膜包住整个身体","猜不到下一步会被干嘛","想被蒙着眼吊胃口","想被丝袜绑住",
+          "绑住我才对胃口","只准碰一个地方","爱绳子贴着皮肤的感觉","想被命令不准用手","想被毛巾轻轻绑住",
+          "想让绳子把我固定在椅上","渴望套上拘束衣","想被分开腿固定住","想被看着被绑的样子",
+          "想在床上绑成大字","想蒙着眼被摸","铐住双手才对胃口","能挣开但偏不挣开","被吊着胃口更来劲",
+          "双手绑住才合心意","绑得我动不了才合心意","想让嘴里含着口球","想被绑着挠痒痒","想被领带绑住",
+          "想被拴一整晚","想被绑着晾在一边","动不了还被吊胃口","想要手脚铐一套","一动就从头再来",
+          "想被拴住脚腕","就爱遮住眼睛堵住耳","想被反绑双手","对束缚胶带好奇"
+        ]
+      },
+      {
+        name: "实战经验",
+        items: [
+          "同时被两个人操过","连着一整天不做","曾骑得他开口讨饶","光前戏就一小时","遇到过身体超契合的",
+          "一起用过玩具","刚结束就想再来一轮","叫太大声吓到自己","第二天浑身酸","玩过3P","自慰被对象抓包",
+          "第一次约会就上床","曾有人称我为主人","曾在一夜里反复做爱","做到一半腿麻了","爽到晕过去",
+          "异地连麦搞过","曾在一夜里反复让人干","头一回就很熟练","曾有精液射到我脸上","曾主动把男人扑倒",
+          "确实有过挨操经历","曾给他人做过调教","曾被干得流眼泪","跟女人爱过","曾做得对方双腿发软",
+          "寸止到对方哭过","曾被干得连床都下不去","曾隔着网络调教他人","开发过对方的XP","约过一夜情",
+          "早上醒来接着再来","曾让伴侣帮我榨空","曾做爱直到酒店退房时","酒店会员都升级了","被说过太淫荡",
+          "曾带给对方多次高潮","被比我大的人带过","曾让男人反复射精","睡过几个人是秘密",
+          "曾榨得男人再也射不了","曾被干得漏尿","曾跟朋友发生关系","光亲亲就一小时","一场做爱能多次高潮",
+          "前后同时被插过","接受过他人的调教","一天做了三次以上","在酒店宅了一整天","吞过精",
+          "被对方开发了XP","被网调过","曾自己开口邀人上床","潮吹过","做得声音都嘶哑","曾约好分开前来一发",
+          "曾有人射精在我体内","回过神天都亮了","曾维持稳定的床伴关系","床响得心慌","跟软件上的人奔现过",
+          "曾一直做到了天明"
+        ]
+      },
+      {
+        name: "XP大杂烩",
+        items: [
+          "各种玩法都愿意尝尝","就爱嗅对方身上的原味","喜欢cosplay","喜欢全身抹满润滑","喜欢走后门",
+          "就爱把精咽下去","喜欢互相挠痒痒","情趣内衣穿起来很合心意","高跟鞋控","丝袜控","就爱用文字做爱",
+          "一早来一发很合心意","就爱嗅对方身上的气味","皮质衣裙很对胃口","喜欢被颜射","不脱衣服做才对胃口",
+          "粗俗话很对胃口","体型差狂喜","喜欢起床的早安吻","尺寸大的那根很对胃口","颈后的部位很对胃口",
+          "喜欢叫得大声的人","兔女郎打扮很对胃口","开灯做派","抱一抱就满足","想看着对方眼睛高潮",
+          "摸摸我的脑袋很合心意","嘴上功夫格外合心意","想被操到潮吹","西装控","各种姿势都想试",
+          "就爱用舌头伺候人","做的时候嘴上也要亲","喜欢成熟年上男","喜欢长长的湿吻","足控","就爱隔着衣料磨蹭",
+          "精射在胸前很合心意","男友的衬衣穿起来很合意","穴口被舌头舔很合心意","想从精油按摩开始",
+          "想被慢慢脱掉","就好缓慢磨蹭这口","喜欢丝袜被撕开","想黏黏糊糊一整夜","就好扮成主人仆人这口",
+          "女仆打扮很对胃口","护士打扮很对胃口","就好深入喉咙这口","骑在上面的姿势很合心意","声控","手指控",
+          "喜欢扎着头发被操","网眼丝袜很对胃口","就好扮演秘书这口","做完想抱着睡","肌肉很对我胃口",
+          "就好比我年纪大的","从背后进入很合胃口","就好在浴室里玩这口","舌头舔我很合心意","就好扮演不同身份这口",
+          "XP超级广泛","手控","锁骨控","想被又快又狠地顶","喜欢大汗淋漓地做","就好扮演医生这口","喜欢湿身透视"
+        ]
+      },
+      {
+        name: "声音与骚话",
+        items: [
+          "贴耳轻笑直接沦陷","想被言语吊胃口","想光靠声音让人湿","喜欢坏坏的说话方式","光听声音就去过",
+          "先爱上声音再爱上人","被耳语几句腰就软了","一被叫名字就有感觉","耳语声听到湿","想被一直说情话",
+          "想被倒数到高潮","一句可爱就化了","想逼对方说骚话","会自己构思音声剧本","想被要求高潮前报告",
+          "想边说喜欢边做","有个本命声优","一句过来就投降","想光靠指令被弄到去","想被甜甜地夸",
+          "想被逼着说我要去了","想听着喜欢你高潮","跟着音声指令自慰","想被夸真厉害呀","听对方喘就兴奋",
+          "喜欢自己说骚话","喜欢被言语调教","想被温柔的声音使坏","喜欢被贴耳低语","想被问想要我怎样",
+          "听舔耳ASMR入睡","刚睡醒的烟嗓太犯规","想让你听我的喘息","说出好舒服就更上头","想被低音炮命令",
+          "想叫到嗓子哑","想逼对方说好舒服","想听对方说骚话","比起被骂更想被夸","想用羞耻的话回答",
+          "一点喘声就有感觉","喜欢用骚话调教对方","想被夸真乖","选人看声音够不够低","想被逼着描述细节",
+          "喜欢叹气般的喘息","一听声音就想见面","男人的低音让我湿","受不了命令语气","想被敬语调教",
+          "想边做边实况解说","想被贴耳数数","听不得方言撩人","睡前想听你的声音","高潮时想喊你名字",
+          "最爱那句还不许去","想被叹着气叫名字"
+        ]
+      },
+      {
+        name: "寸止·撩拨",
+        items: [
+          "吊胃口才是正片","没发信号就不能去","爱寸止完的发抖","卡在边缘停下最爽","只准隔着衣服摸",
+          "想被停一下动一下","前戏越长越喜欢","被逼等那股劲退下去","寸止完的高潮绝了","给奖励前停好多次",
+          "想被跳蛋开低档晾着","想被只摸大腿内侧","沉迷寸止游戏","想看对方快去的表情","想光被亲着吊胃口",
+          "被寸止到差点哭出来","想把对方吊到哭","吊人胃口我最会","被吊到眼泪汪汪","想被看着快去的表情",
+          "偏要在最爽的时候停","听呼吸就知道快到了","想被隔着内裤撩","逼对方喊停再停","想被贴耳说还不行",
+          "想被反复寸止好多次","想听对方说还不行","一遍遍求许可去","忍住了想要奖励","想被一直吊着玩阴蒂",
+          "被叫停反而更有感觉","想挑战寸止一百次","寸止到脑子快化了","喜欢被逼着忍住","没批准就不许去",
+          "什么时候停交给对方","自己给寸止记成绩","被吊到忍不住自己动","想比准寸止次数多","记得被叫停几次",
+          "想让人刻意破坏我的高潮","想被玩具寸止","寸止到里面一缩一缩","想让对方求我让他去",
+          "最爱听那句去吧","正在练习忍住寸止","就爱看人忍着的表情","想被定时器吊着","想被故意慢慢地摸",
+          "喜欢慢慢来、再慢点","停一次就更敏感","想被一点点逼到极限","就爱快去又去不了","被吊完很快就去",
+          "想寸止一整晚","就爱那种要碰不碰","喜欢多吊胃口的做爱","最后想被一口气送走","被倒数着叫停",
+          "越被吊着越上头","想被掌控高潮的瞬间","想掉进寸止地狱","想被吊上几十分钟","爱听再忍十秒"
+        ]
+      },
+      {
+        name: "女女之间",
+        items: [
+          "对大胸女生没抵抗力","爱看百合作品","就爱摆成六九式相互舔","想胸贴着胸","想和女生一起泡澡",
+          "想跟女人共用双头棒","想十指相扣着高潮","曾拿闺蜜当幻想对象","女人相互磨蹭很对胃口",
+          "爱用舌头伺候女人","想被御姐扑倒","想跟闺蜜彼此抚摸","女生声音让我腿软","闻到女生香味会心动",
+          "爱女生软软的皮肤","也会爱上女生","想跟年上御姐撒娇","曾与女人接吻","想被女生慢慢吊胃口",
+          "渴望女人把我撑住","女性音声也能让我流水","想接受女性S的调教","喜欢帅气的女生","想慢慢互相摸",
+          "曾与女人上床","想主导女生","看女生接吻就上头","想被女生弄到连续高潮","想让女人用舌头送我高潮",
+          "想被女生用手指弄","想戴穿戴式要女生"
+        ]
+      },
+      {
+        name: "绿帽·偷情幻想",
+        items: [
+          "想让对象吃醋","幻想被怀疑出轨","沉迷出轨题材剧","NTR只看不来","脑补瞒着丈夫让别人干",
+          "想玩秘密情人游戏","幻想被前男友缠上","很在意对象的前任","有过醋到失眠的夜","幻想两个男人抢我",
+          "向往地下情","「我和前任谁更好？」","幻想当着对象面被上","向往被NTR的一方","脑补出轨的刺激感",
+          "光脑补吃醋就兴奋","脑补撩拨已婚男人","幻想被男友的朋友撩","脑补彼此互换对象","幻想被拿去跟别人比",
+          "对象醋劲上来我就爱看","幻想老公睡别的女人","连罪恶感一起兴奋","幻想当牛头人","幻想被人当面勾引",
+          "听对象讲往事会兴奋","脑补有人把恋人夺走","跟对象聊NTR脑洞","脑补有人追求我的恋人",
+          "幻想被两个人争抢","幻想当已婚男的情人","脑补偷情被逮个正着","脑补归脑补不当真","脑补恋人跟他人上床",
+          "幻想被有对象的人撩","吃完醋做得特别凶"
+        ]
+      },
+      {
+        name: "女生主导",
+        items: [
+          "想让男人被我压在下面","坐在男生身上俯视","想让男生叫我老公","男人的床上呻吟特别爱听",
+          "想把男生弄到哭","想骑在男生身上主导","男人越腼腆我越想逗弄","喜欢撒娇求我的男生",
+          "让戴锁的男生求我","天生女攻","想看男生穿女装","软软萌萌的男人很对胃口","想让男生前列腺高潮",
+          "爱看男人被玩得双腿发软","想开发男生的乳头","爱看男生撅屁股求我","想把男生玩到崩溃",
+          "想给男人套上我的内裤","想把手指伸进男人后穴","想亲自开发男人的后穴","想看男生高潮的脸",
+          "想把男生拿捏住","想给男生换衣服穿","想戴穿戴式操男人"
+        ]
+      },
+      {
+        name: "日常发情",
+        items: [
+          "下身始终有反应","看到喉结就心动","闻到好闻的味道就想","肉棒入眼就勾起骚劲","想被大手摸遍全身",
+          "每天能发情无数回","睁眼醒来就馋那事","骚话入耳身体就有反应","好想摸他的胸肌","越累越想做爱",
+          "运动完就想做爱","脑补上床心跳怦怦跳","生理期照样馋那事","夜里失眠就馋那事","一有空就惦记上床",
+          "一到晚上就进入状态","听见低沉嗓音双腿就软","看到锁骨就想舔","雨天欲望格外强","月经到来前特别骚",
+          "一年到头都在发情","常年欲求不满","喊我一声宝贝就流水","男人的气味能让我软腿","被言语调教秒湿",
+          "连迈步时都会夹着腿","发情从不挑时间地点","回过神又在想那件事","放假一早就想要","穴里总是痒痒的",
+          "刷手机总刷到黄的","对大手没有抵抗力","天天惦记着让人插进来","夜夜入睡前都惦记那事",
+          "欲望上来不挑对象","渴望抚摸到快要抓狂","脑补接吻能脑补一天","男生挽袖子我就心动","看到床就想歪",
+          "喜欢的人一开口就上头","工作偷闲时惦记着做","好想摸男生屁股","想做想到脑子宕机","刷见腹肌就挪不开步",
+          "白衬衫男一秒心动","比起饿更想要","光靠想象就流水","穿西装的男人让我动心","手臂青筋一显我就腿软",
+          "盯着灰色运动裤看","没事干就想骚一下","情绪来了欲望也跟着来","换季的时候特别想要","哪天没做就浑身不自在"
+        ]
+      },
+      {
+        name: "脑内小剧场",
+        items: [
+          "被壁咚完直接开始","梦里常常在做爱","想一次和多人上床","想让人抱我坐上洗手台","意淫过同批入职的",
+          "约会还没完就脑补到","想待在两位男人中间被夹住","幻想被年上男人宠","天天脑补被弄坏","梦里都在做",
+          "脑内有完整剧本","曾拿健身教练当性幻想对象","想让触手来摆弄我","幻想被王子宠上天","想和心上人从早做到晚",
+          "想整晚在床上被绑住","脑补化身魅魔吸空男人","脑补一晚能做几次","想被弄到高潮昏过去",
+          "想让人干得连话都讲不了","想让人做得我意识都迷糊","幻想会用色色魔法","想用大尺寸肉棒填实我",
+          "想让精液沾满身体","脑补坐他身上把他榨空","幻想被约去开房","想让人操起我走着做爱","幻想在床上被反攻",
+          "就好ABO设定这口","拿单相思对象意淫","什么都能让我联想到性","幻想被蒙眼慢慢磨","想让人抱起我来做爱",
+          "想让精液射进体内","幻想被甜言蜜语攻略","脑补我的后宫只有男性","幻想被干到怀孕","幻想一周不下床",
+          "想穿着礼服被抱","脑补被人养成宠物","就爱脑补色色的事","幻想被几个人争着要","曾拿朋友当性幻想对象",
+          "幻想穿越后被争抢","想被捡回家","想被扛在肩上扔上床","睡前脑补时间超长","就好非人类角色这口",
+          "脑内全是色色的东西","意淫过发型师","每次幻想对象都一样","想让射进来的精多得往外溢","拿本命意淫",
+          "幻想身体互换","曾拿上司当幻想对象","脑补磨蹭得男人流眼泪","想让人玩得边哭边讨饶",
+          "想被操到快散架","想在镜子前做"
+        ]
+      },
+      {
+        name: "想当攻",
+        items: [
+          "小狗得骚到我觉得够了","喜欢找对方的弱点","看看小狗作业做得怎样","最会慢慢吊胃口","想看对方害羞",
+          "喜欢把人绑起来玩","想甜甜地支配对方","喜欢说「准了」的瞬间","按住手腕俯视对方","安排小狗该做的任务",
+          "喜欢用敬语欺负人","不许擅自高潮","会问「想要我怎样？」","想在对方身上写我名字","爱看爽到哭的脸",
+          "做人主子才最带劲","喜欢看对方求我","要小狗喊我一声主人","喜欢主导","主导权绝不交出去",
+          "想看对方快高潮的脸","喜欢看对方的反应","不榨干不放人走","得先求我才能给","喜欢宠男人",
+          "蒙上眼睛慢慢玩","一声女王让我最带劲","S与M两种都能当","拿小狗给我垫脚","小狗违了规矩就得受罚",
+          "曾把人当小狗养","我是冷傲型的女王","想让男人求我","会数让对方高潮几次","就爱替小狗定下规矩",
+          "连对方日程都想管","绑着晾一边慢慢看","不说出来就不懂","给奖励很讲究","让对方高潮到起不来",
+          "想亲手挑项圈","想骑在上面俯视","骨子里带着S属性","寸止到对方求饶","故意慢慢来",
+          "把项圈套上小狗脖子","用丝袜把人绑住","让对方跪坐着等","想在对方身上写字","心里也惦记着调教他人",
+          "让对方当面自慰","调教结束会抱一下","想用遥控跳蛋操控人","要小狗跪下来舔我的脚","要小狗跪下来开口",
+          "想拿着点操锁钥匙","在耳边说坏话","想坐在对方脸上"
+        ]
+      },
+      {
+        name: "主从·调教",
+        items: [
+          "调教结束的拥抱最合心意","服侍主人很合心意","写过主奴誓言","连心都想交出去","定好了主奴称呼",
+          "想专门伺候主人的脚","希望像养猫咪那样养我","羽毛挠在身上很合心意","命令越短越好","想从追逐游戏开始",
+          "想做用舌头服侍主人的奴","没被允许就不能动","想被遥控跳蛋控制","喜欢王子系的主人",
+          "冷热交替的玩法很合心意","就好扮演审讯这口","想郑重地接受项圈","想全天候维持主奴关系",
+          "结束后马上变回平等","想被宠着照顾","想套住脑袋任人玩","想一件件加道具","想自己挑惩罚",
+          "定好了安全词","戴上项圈就切换模式","对扩张有兴趣","调教得我什么都想不了","就爱演一演抗拒",
+          "罚我不许做很对胃口","想被玩弄于股掌之间","日常一切都想让主人做主","想被管家伺候","想做家务伺候主人",
+          "想故意破坏规矩","闻到主人味道就安心","想让人写主人名字在我身上","主人脚边是我的位置","就爱让机器操我",
+          "为了奖励能拼命","想给主人当性方面的奴隶","喜欢跪坐着等","主人交代的事做起来很乐意",
+          "高潮过了也想操着让人玩","在写调教日记","想趴在主人腿上撒娇","向往主奴关系","想整天守在身边",
+          "最爱憋完之后的奖励","每天必须汇报","想侍奉主人","想当爱顶撞的小M","回答只能说「是」",
+          "只靠声音就被驯服","想做主人养的小马狗","穿指定的内衣一整天","想被在身上写字","主奴契约想立一份",
+          "只服从我的主人"
+        ]
+      },
+      {
+        name: "敏感体质",
+        items: [
+          "腰后凹窝很容易有感觉","高潮时会漏尿","一插进来就潮吹","高潮来时会紧紧夹住","贴身裤子总湿漉漉",
+          "舌头舔到指头就来感觉","胸很敏感","阴蒂一碰就一抖一抖","被摸头就化了","触碰一下就流水",
+          "被顶到深处说胡话","吻一落下脑子就什么都没了","吻落在锁骨上我就招架不住","舌头一舔过来就紧腿",
+          "从头到脚都很敏感","流的水能把床单浸透","身体格外容易有反应","高潮来得特别容易","吻落在颈部双腿就软",
+          "叫声根本憋不住","足底一带格外有感觉","高潮来了就停不了","乳头一碰就立起来","拿个手都有感觉",
+          "能内部高潮","乳尖受点触碰全身就软","下身会不断收缩","腿软到站不起来","高潮可以接连来",
+          "高潮会浑身发抖","里面会自己吸住","快高潮前会先发抖","哭着高潮","一碰就化成一滩水",
+          "乳尖一带很容易有感觉","指尖刮过背部我就打颤","双腿被掰开就流水","被夸过夹得很紧","高潮过后仍不停抽动",
+          "臀部被操几下就流水","侧腰是弱点","高潮后一碰就弹起来","水流个不停","耳边一吹气就投降",
+          "被摸腰就没力气","从后面进来双腿就软","顶到深处我就受不了","颈部一带很容易有感觉",
+          "床上呻吟声音特别响","每次高潮都不一样","高潮时眼珠会往上翻","耳部一带很容易有感觉","身体很好欺负",
+          "光玩乳头就能高潮","被摸大腿就投降","痒着痒着就变爽了"
+        ]
+      },
+      {
+        name: "想被这样",
+        items: [
+          "盼着有人牵走我","眼睛蒙起来才合我意","想被命令说敬语","会主动讨打","对方刻意不理我才带劲",
+          "想被戴上尾巴","想被教怎么求人","不准我高潮会让我抓狂","喜欢被稍微粗暴点","盼着有人掌控我",
+          "戴项圈被牵上床","渴望认一位主人","想被决定穿什么","乖乖服从才最带劲","喜欢无法反抗的姿势",
+          "光靠几句话就高潮","希望像养小狗那样养我","不许我开口很对胃口","欺负我会让我更来劲",
+          "想被弄到连续高潮","想被命令舔脚","得主人准许才高潮","想让人抓住腰从后面进","想被叫发情小狗",
+          "爱听对方下令让我说","被盯着看就动不了","想被说坏话欺负","很想任人摆弄","想被摸摸头夸奖","想被宠着支配",
+          "想被逼着说羞耻的话","好想跪下喊一声主人","想被从头到脚检查","做爱时会叫对方主人","想被说没用",
+          "想被直接叫名字","想被逼穿羞耻的衣服","想被罚跪坐","越被欺负越湿","想被压在身下",
+          "想被命令等着","被人发号施令很合心意","一句真乖就让我流水","喜欢被说好色","愿意做供人玩的玩具",
+          "就爱往脖子上戴项圈","爱和对方一起定规矩","想被逼着好好道歉","好想接受调教","口的时候爱让人按住头"
+        ]
+      },
+      {
+        name: "想被看·好羞耻",
+        items: [
+          "想让对方看我湿了","穿情趣内衣迎接对方","荤话说起来很合心意","里面什么都没穿着等","约好每一寸都给看",
+          "求关灯也不给关","腿张开被盯着看","在对方面前慢慢脱","羞耻但不讨厌",
+          "想玩互相看光光","想开着灯被看光","在家不穿内衣","羞耻感会让我更来劲","其实喜欢被看","想被看高潮脸",
+          "想被眼神调戏","故意让对象瞄到内衣","被夸到脸通红","被逼着亲口说想要","想被盯着看",
+          "被逼着忍住不叫更燃","被盯着看就有感觉","想被检查有没有反应","想被问羞耻问题","在家故意穿很少",
+          "想被对象说好骚","想被逼着说真心话","在家穿超短裙勾引","故意给对象看事业线","想被按在镜子前看自己",
+          "被盯着一件件脱掉","被要求汇报去了几次","想被看到害羞的样子","想被逼着色色自我介绍","捂脸会被牵开手",
+          "聊自己的XP会兴奋","想两个人站镜子前","想被看着脱衣服","想穿强衣服给对方看","当着对象的面自慰",
+          "摆着羞耻姿势等对方","想被夸内衣好看"
+        ]
+      },
+      {
+        name: "反差",
+        items: [
+          "强势女人上了床也讨饶","日间端庄入夜就变野","社恐但床上很大胆","白天社畜晚上发情","软萌系其实是S",
+          "一脸正派内心却很色","看似无欲无求内心却很渴","大家都说我是个乖乖女","平时话少床上话多",
+          "用的头像一脸乖巧","戴眼镜的斯文阿骚","平常当S上床变M","高冷脸其实是M","看着御姐其实想撒娇",
+          "朋友圈里一副安静模样","不化妆显清纯发骚却要命","看似乖巧其实特别想换操","上了床就像换了个人",
+          "平常腼腆上床却疯得很","看着性冷淡其实很色","看着很呆其实都算好了","会议中脑内却在上床","看着很S其实超M",
+          "看着爱撒娇其实掌控全场","正经爱好号背后有小号","看着是精英其实很浪","用敬语说骚话","面不改色地讲荤话",
+          "一脸温柔其实超S","隔着网络敢骚见面就怂","衣服裹得紧内心反而更骚","治愈系但床上很猛",
+          "看着冷冰冰却特别黏人","养生达人性欲也旺","在家就彻底摆烂","口嫌体正直本人","朋友都不知道的另一面",
+          "工作一脸正经爱好却很色","人说是听不得黄段子","清纯脸蛋色气身材"
+        ]
+      },
+      {
+        name: "自己来",
+        items: [
+          "自己来更容易高潮","憋着不出声已经熟练","躲在被窝里悄悄玩","前穴后穴同时逗弄","没事就接玩具测评",
+          "柜子里全是玩具","睡前一发必不可少","喜欢自己揉胸","挑片子挑半小时","贵着时间好空虚","对润滑液很讲究",
+          "两腿夹一夹就能达到高潮","总把跳蛋带在身边","读着色情小说自己弄","为了自己弄宁愿不睡","自己寸止自己玩",
+          "搂着枕头磨来磨去","给自己的身体做过开发","AV棒只开最大档","趴桌角蹭上瘾了","按摩棒有好几根",
+          "得自己弄一次才能入睡","淋浴喷头是我的好伙伴","曾自己弄得流眼泪","洗澡时悄悄来一发","塞着玩具睡着了",
+          "家里没人立刻开始","用手指往深处弄","每天都要自己来几回","玩具出新款秒下单","自己弄时会叫一声主人",
+          "偏爱吮吸玩具","一次根本停不下来","想着喜欢的人自慰","自己解决已经上瘾","磨着被角达到高潮",
+          "光靠指头已满足不了","自己弄时得出声才够爽","自己弄得双腿发软","衣物数量还没玩具多","每天都自己解决",
+          "放假在家自慰好几次","男人的声音能让我达到高潮","离了玩具就去不了","自己弄时照着镜子","自己弄得喷出出水来",
+          "自己弄时听污言秽语","自己弄时听色情音声","曾拿冰块在自己身上玩","自己弄得喷出水来","按着指示自己弄"
+        ]
+      },
+      {
+        name: "两人·异地",
+        items: [
+          "两人一起挑战禁欲","做完开个复盘会","两人一起测契合度","见不到就靠声音解馋","想两人一起升段位",
+          "想被猜中自己的性癖","想被远程寸止","一个暗示就开始","不挂电话直接睡","给对方发色色消息",
+          "爱玩远程遥控玩具","忍到下次见面那天","想猜中对方的性癖","掷骰子决定下个玩法","想边连麦边做",
+          "石头剪刀布定谁攻","两人一起听同个音声","互相确认雷区","有只属于两人的暗号","能陪对方玩TA的癖",
+          "想被隔空命令","互相说喜欢对方哪里","想轮流攻对方","两个人认真聊性癖","两人互相写驾照","光看消息就上头",
+          "互相给对方办驾照","两人靠游戏决定","约会的结尾固定节目","想和你同时高潮","互相布置色色作业",
+          "睡前连麦说晚安","日历上标了做爱日","两人一起挑新玩具","两人的想做清单","连着麦自己来",
+          "想被用手机调档位","视频时互相给对方看","想定两个人的规矩","玩法看对方心情定","有两人的初夜纪念日",
+          "抱在一起直到天亮","只有两人知道的昵称","商量下次玩什么","两人玩寸止游戏","异地也每晚都要",
+          "一起看完片再开始","喜欢一起聊到睡着","每次都要一起洗澡","输了就得听对方的","想牵着手睡觉"
+        ]
+      },
+      {
+        name: "禁欲·憋着",
+        items: [
+          "禁欲中想被故意勾引","何时解禁对方说了算","每天数着禁欲天数","想和你一起禁欲","想挑战禁欲一个月",
+          "憋着直接睡觉","喜欢憋着时的调情","想每早被说还不行","盼着奖励日到来","喜欢让对方憋着",
+          "憋多久才就奖励多少","一禁欲性格都变了","踮着手指等解禁日","正在挑战戒撸","禁欲期接考好煎熬",
+          "憋着的时候一直湿","不许碰，只许看","想挑战百日禁欲","定好只在周末高潮","解禁日让对方定",
+          "戒撸三天就破功","禁欲期看啥都色","禁欲中还想被撩","憋着时只被摸摸","想被看着解禁那刻","想被罚憋一周",
+          "禁欲后变超敏感","禁欲期的梦超刺激","一整天不被碰","禁欲后第一发最爽","禁欲后专注力暴涨",
+          "禁欲期看片不算犯规","想管控对方的禁欲","禁欲期特别想撒娇","禁欲期连黄都戒","禁欲期一碰就有反应",
+          "喜欢被命令不许碰","想刷新禁欲最长天数","想让对方管我禁欲","忍着的自己好上头","一禁欲就变超敏感"
+        ]
+      },
+      {
+        name: "自我认知",
+        items: [
+          "知道自己是闷骚","自知是气味控","发情期的小野猫","小骚包","我就是个情趣人偶","想跟主人撒娇的猫",
+          "像春药一样撩人","是主人养的小狗狗","就等着人来调教","骨子里就是狐狸精","拿下男人轻轻松松","欠管教本人",
+          "是个淫荡的女人","骨子里爱伺候人","给主人当小宠物","性欲怪兽","我就是个十足色批",
+          "一只正在发情的小狗","白给","就爱撩得别人心痒","最近才发现自己是M","色色的事全都爱","讨好人是我的专长",
+          "生来就想挨操","其实比谁都色","骨子里就是色批","吃得人连骨头都不剩","靠黄件子续命","榨汁姬",
+          "好奇心比谁都重","一聊黄的话就变多","行走的人形性欲","骨子里带着M属性","性欲太强好烦恼",
+          "自知是比较色的","自认是条小骚狗","生来就该任人摆弄","觉得自己全场最色","求关注的粘人精",
+          "被爱就拒绝不了","就是个色鬼","满脑子只想高潮","我归主人所有","一夜熏就黏人","只给主人玩的玩具",
+          "我就是个十足海王","性欲永远比爱情先到","适度色色选手","我就是个十足魅魔","付出就是我的乐趣",
+          "专吸精的小魔女","欠操的小骚包","以为是S其实是M","成熟御姐系","理智一上床就融化","永远要不够体质"
+        ]
+      }
+    ];
+
+    // Flatten
+    let ALL_ITEMS = [];
+    CATEGORIES.forEach((cat, ci) => {
+      cat.items.forEach((text, ii) => {
+        ALL_ITEMS.push({ cat: ci, idx: ii, text });
+      });
+    });
+
+    const LEVELS = [
+      { min: 0,  name: "预备役", rank: "F" },
+      { min: 5,  name: "见习色批", rank: "E" },
+      { min: 12, name: "正式色批", rank: "D" },
+      { min: 25, name: "熟练色批", rank: "C" },
+      { min: 40, name: "资深色批", rank: "B" },
+      { min: 60, name: "高级色批", rank: "A" },
+      { min: 90, name: "顶级色批", rank: "S" },
+      { min: 130,name: "传说色批", rank: "SS" }
+    ];
+
+    // ========== State ==========
+    let gender = "男";
+    let mode = "solo";
+    let selected = new Set();
+    let stampQuality = null; // "perfect" when long-pressed 3s
+    let userPhoto = null; // HTMLImageElement or null
+    let stampPos = null; // {x, y} relative 0-1 on photo area, or null
+    let pressTimer = null;
+    let pressStart = 0;
+    let pressing = false;
+
+    // ========== Init ==========
+    let isHelperMode = false; // opened via 让TA来选 invite link
+
+    function enterApp() {
+      document.getElementById("ageGate").classList.add("hidden");
+
+      // Mode selection listeners
+      document.querySelectorAll(".mode-item").forEach(el => {
+        el.addEventListener("click", () => {
+          document.querySelectorAll(".mode-item").forEach(i => i.classList.remove("active"));
+          el.classList.add("active");
+          mode = el.dataset.mode;
+        });
+      });
+
+      // If opened as helper for someone else
+      if (isHelperMode) {
+        mode = "other";
+        goToSelect();
+        // show banner
+        const header = document.querySelector("#stageSelect .header");
+        if (header && !document.getElementById("helperBanner")) {
+          const ban = document.createElement("p");
+          ban.id = "helperBanner";
+          ban.style.cssText = "text-align:center;color:#f9a8d4;font-size:14px;margin-top:8px";
+          ban.textContent = "你正在帮对方选择 · 选完后把结果链接发回给对方";
+          header.appendChild(ban);
+        }
+      } else {
+        document.getElementById("stageStart").classList.remove("hidden");
+      }
+    }
+
+    function setGender(btn) {
+      document.querySelectorAll(".gender-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      gender = btn.dataset.gender;
+    }
+
+    function onStartClick() {
+      if (mode === "other") {
+        showInviteLink();
+      } else {
+        goToSelect();
+      }
+    }
+
+    function showInviteLink() {
+      document.getElementById("stageStart").classList.add("hidden");
+      document.getElementById("stageShareOther").classList.remove("hidden");
+      const url = new URL(location.href);
+      url.search = "";
+      url.searchParams.set("play", "for_other");
+      url.searchParams.set("g", gender);
+      document.getElementById("inviteLinkBox").textContent = url.toString();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function copyInviteLink() {
+      const link = document.getElementById("inviteLinkBox").textContent.trim();
+      navigator.clipboard.writeText(link).then(() => {
+        alert("邀请链接已复制，发给 TA 即可");
+      }).catch(() => {
+        prompt("复制这个链接发给 TA：", link);
+      });
+    }
+
+    function backToStartFromInvite() {
+      document.getElementById("stageShareOther").classList.add("hidden");
+      document.getElementById("stageStart").classList.remove("hidden");
+    }
+
+    // ========== Select ==========
+    function goToSelect() {
+      document.getElementById("stageStart").classList.add("hidden");
+      document.getElementById("stageSelect").classList.remove("hidden");
+      renderCategories();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function backToStart() {
+      document.getElementById("stageSelect").classList.add("hidden");
+      document.getElementById("stageStart").classList.remove("hidden");
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("categories");
+      if (!container) return;
+      container.innerHTML = "";
+      let globalIdx = 0;
+
+      CATEGORIES.forEach((cat, ci) => {
+        if (!cat.items || cat.items.length === 0) return;
+        const block = document.createElement("div");
+        block.className = "cat-block";
+
+        const header = document.createElement("div");
+        header.className = "cat-header";
+        header.innerHTML = '<span class="cat-name">' + cat.name + '</span><button class="random-btn" type="button" data-cat="' + ci + '">这一类随机</button>';
+        block.appendChild(header);
+
+        const grid = document.createElement("div");
+        grid.className = "tag-grid";
+
+        cat.items.forEach((text) => {
+          const gIdx = globalIdx++;
+          const tag = document.createElement("button");
+          tag.type = "button";
+          tag.className = "tag" + (selected.has(gIdx) ? " selected" : "");
+          tag.textContent = text;
+          tag.dataset.gidx = gIdx;
+          tag.addEventListener("click", () => {
+            if (selected.has(gIdx)) selected.delete(gIdx);
+            else selected.add(gIdx);
+            tag.classList.toggle("selected");
+            updateProgress();
+          });
+          grid.appendChild(tag);
+        });
+
+        block.appendChild(grid);
+        container.appendChild(block);
+      });
+
+      container.querySelectorAll(".random-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ci = Number(btn.dataset.cat);
+          const cat = CATEGORIES[ci];
+          let start = 0;
+          for (let i = 0; i < ci; i++) start += CATEGORIES[i].items.length;
+          const indices = [];
+          for (let i = 0; i < cat.items.length; i++) indices.push(start + i);
+          indices.forEach(i => selected.delete(i));
+          const count = Math.min(cat.items.length, 5 + Math.floor(Math.random() * 8));
+          const shuffled = [...indices].sort(() => Math.random() - 0.5);
+          for (let i = 0; i < count; i++) selected.add(shuffled[i]);
+          renderCategories();
+          updateProgress();
+        });
+      });
+    }
+
+    function updateProgress() {
+      const count = selected.size;
+      const percent = Math.min(100, (count / 100) * 100);
+      document.getElementById("progressFill").style.width = percent + "%";
+      document.getElementById("selectedCount").textContent = count;
+
+      let level = LEVELS[0];
+      for (const l of LEVELS) {
+        if (count >= l.min) level = l;
+      }
+      document.getElementById("levelText").textContent = level.name + " · " + level.rank;
+
+      document.getElementById("btnToStamp").disabled = count === 0;
+    }
+
+    // ========== Stamp ==========
+    function goToStamp() {
+      if (selected.size === 0) return;
+      document.getElementById("stageSelect").classList.add("hidden");
+      document.getElementById("stageStamp").classList.remove("hidden");
+      resetStamp();
+      drawStampPreview();
+      bindStampPreviewEvents();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function backToSelect() {
+      document.getElementById("stageStamp").classList.add("hidden");
+      document.getElementById("stageSelect").classList.remove("hidden");
+    }
+
+    function resetStamp() {
+      stampQuality = null;
+      stampPos = null;
+      pressing = false;
+      clearTimeout(pressTimer);
+      document.getElementById("stampResult").textContent = "";
+      document.getElementById("stampResult").className = "stamp-result";
+      document.getElementById("btnToResult").disabled = true;
+      document.getElementById("longPressHint").style.display = "";
+      document.getElementById("pressProgress").style.display = "none";
+      const clearBtn = document.getElementById("clearPhotoBtn");
+      if (clearBtn) clearBtn.style.display = userPhoto ? "inline-block" : "none";
+    }
+
+    function clearPhoto() {
+      userPhoto = null;
+      stampPos = null;
+      stampQuality = null;
+      document.getElementById("photoInput").value = "";
+      document.getElementById("clearPhotoBtn").style.display = "none";
+      document.getElementById("btnToResult").disabled = true;
+      document.getElementById("stampResult").textContent = "";
+      drawStampPreview();
+    }
+
+    // Photo upload
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        userPhoto = img;
+        document.getElementById("clearPhotoBtn").style.display = "inline-block";
+        // reset stamp when new photo
+        stampPos = null;
+        stampQuality = null;
+        document.getElementById("btnToResult").disabled = true;
+        document.getElementById("stampResult").textContent = "";
+        drawStampPreview();
+      };
+      img.src = url;
+    });
+
+    // Photo area geometry on canvas (must match generateLicense)
+    const PHOTO = { x: 48, y: 100, w: 120, h: 150 }; // on 680x420 canvas
+
+    function drawStampPreview() {
+      const canvas = document.getElementById("stampPreviewCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // same background as final
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#1a0b2e");
+      grad.addColorStop(0.5, "#2e1065");
+      grad.addColorStop(1, "#1e0b36");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(236,72,153,0.5)";
+      ctx.lineWidth = 4;
+      roundRect(ctx, 14, 14, w-28, h-28, 16);
+      ctx.stroke();
+
+      ctx.fillStyle = "#f9a8d4";
+      ctx.font = "bold 18px system-ui,sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("色批驾照", 48, 56);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "13px system-ui,sans-serif";
+      ctx.fillText("KINK LICENSE  ·  18+", 48, 78);
+
+      // Photo slot
+      ctx.save();
+      roundRect(ctx, PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h, 10);
+      ctx.clip();
+      if (userPhoto) {
+        // cover fit
+        const ir = userPhoto.width / userPhoto.height;
+        const sr = PHOTO.w / PHOTO.h;
+        let sx, sy, sw, sh;
+        if (ir > sr) {
+          sh = userPhoto.height;
+          sw = sh * sr;
+          sx = (userPhoto.width - sw) / 2;
+          sy = 0;
+        } else {
+          sw = userPhoto.width;
+          sh = sw / sr;
+          sx = 0;
+          sy = (userPhoto.height - sh) / 2;
+        }
+        ctx.drawImage(userPhoto, sx, sy, sw, sh, PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h);
+      } else {
+        ctx.fillStyle = "#160825";
+        ctx.fillRect(PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "13px system-ui,sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("点击上传", PHOTO.x + PHOTO.w/2, PHOTO.y + PHOTO.h/2 - 8);
+        ctx.fillText("或直接长按盖章", PHOTO.x + PHOTO.w/2, PHOTO.y + PHOTO.h/2 + 12);
+      }
+      ctx.restore();
+
+      // photo border
+      ctx.strokeStyle = "rgba(236,72,153,0.45)";
+      ctx.lineWidth = 2;
+      roundRect(ctx, PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h, 10);
+      ctx.stroke();
+
+      // level preview
+      const level = getLevel();
+      ctx.fillStyle = "#f472b6";
+      ctx.font = "bold 28px system-ui,sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(level.rank, 200, 140);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 18px system-ui,sans-serif";
+      ctx.fillText(level.name, 200, 170);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "13px system-ui,sans-serif";
+      ctx.fillText(`已选 ${selected.size} 项 · ${gender}`, 200, 198);
+
+      // Draw stamp if placed
+      if (stampPos && stampQuality) {
+        const sx = PHOTO.x + stampPos.x * PHOTO.w;
+        const sy = PHOTO.y + stampPos.y * PHOTO.h;
+        drawSeal(ctx, sx, sy, stampQuality, 0.55);
+      }
+    }
+
+    function bindStampPreviewEvents() {
+      const wrap = document.getElementById("stampPreviewWrap");
+      const canvas = document.getElementById("stampPreviewCanvas");
+      if (!wrap || wrap._bound) return;
+      wrap._bound = true;
+
+      const getRel = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const clientX = e.clientX ?? (e.touches && e.touches[0]?.clientX);
+        const clientY = e.clientY ?? (e.touches && e.touches[0]?.clientY);
+        if (clientX == null) return null;
+        const x = (clientX - rect.left) * scaleX;
+        const y = (clientY - rect.top) * scaleY;
+        return { x, y };
+      };
+
+      const inPhoto = (p) => p && p.x >= PHOTO.x && p.x <= PHOTO.x + PHOTO.w && p.y >= PHOTO.y && p.y <= PHOTO.y + PHOTO.h;
+
+      const startPress = (e) => {
+        e.preventDefault();
+        const p = getRel(e);
+        if (!inPhoto(p)) return;
+        if (stampQuality) {
+          // allow re-stamp
+          stampQuality = null;
+          stampPos = null;
+          document.getElementById("btnToResult").disabled = true;
+          document.getElementById("stampResult").textContent = "";
+        }
+        pressing = true;
+        pressStart = Date.now();
+        document.getElementById("pressProgress").style.display = "block";
+        document.getElementById("longPressHint").textContent = "继续按住…";
+
+        const tick = () => {
+          if (!pressing) return;
+          const elapsed = Date.now() - pressStart;
+          const pct = Math.min(100, (elapsed / 3000) * 100);
+          document.getElementById("pressProgressFill").style.background =
+            `conic-gradient(#ec4899 ${pct}%, transparent ${pct}%)`;
+          if (elapsed >= 3000) {
+            // place stamp
+            stampPos = {
+              x: (p.x - PHOTO.x) / PHOTO.w,
+              y: (p.y - PHOTO.y) / PHOTO.h
+            };
+            stampQuality = "perfect";
+            pressing = false;
+            document.getElementById("pressProgress").style.display = "none";
+            document.getElementById("longPressHint").textContent = "已盖章 · 可再次长按重新盖";
+            document.getElementById("stampResult").textContent = "寸止成功 · 印章已盖在照片上";
+            document.getElementById("stampResult").className = "stamp-result perfect";
+            document.getElementById("btnToResult").disabled = false;
+            drawStampPreview();
+            return;
+          }
+          pressTimer = setTimeout(tick, 30);
+        };
+        tick();
+      };
+
+      const endPress = (e) => {
+        if (!pressing) return;
+        pressing = false;
+        clearTimeout(pressTimer);
+        document.getElementById("pressProgress").style.display = "none";
+        if (!stampQuality) {
+          document.getElementById("longPressHint").textContent = "按住时间不够，请长按满 3 秒";
+          setTimeout(() => {
+            if (!stampQuality) document.getElementById("longPressHint").textContent = "在照片区域长按 3 秒盖章";
+          }, 1500);
+        }
+      };
+
+      wrap.addEventListener("pointerdown", startPress);
+      wrap.addEventListener("pointerup", endPress);
+      wrap.addEventListener("pointerleave", endPress);
+      wrap.addEventListener("pointercancel", endPress);
+      wrap.addEventListener("touchstart", startPress, { passive: false });
+      wrap.addEventListener("touchend", endPress);
+      wrap.addEventListener("touchcancel", endPress);
+    }
+
+    function goToResult() {
+      document.getElementById("stageStamp").classList.add("hidden");
+      document.getElementById("stageResult").classList.remove("hidden");
+      generateLicense();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getLevel() {
+      const count = selected.size;
+      let level = LEVELS[0];
+      for (const l of LEVELS) {
+        if (count >= l.min) level = l;
+      }
+      return level;
+    }
+
+    function generateLicense() {
+      const canvas = document.getElementById("licenseCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#1a0b2e");
+      grad.addColorStop(0.5, "#2e1065");
+      grad.addColorStop(1, "#1e0b36");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(236,72,153,0.5)";
+      ctx.lineWidth = 4;
+      roundRect(ctx, 14, 14, w-28, h-28, 16);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(168,85,247,0.3)";
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, 22, 22, w-44, h-44, 12);
+      ctx.stroke();
+
+      ctx.fillStyle = "#f9a8d4";
+      ctx.font = "bold 18px system-ui,sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("色批驾照", 48, 56);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "13px system-ui,sans-serif";
+      ctx.fillText("KINK LICENSE  ·  18+", 48, 78);
+
+      // Photo
+      const PHOTO = { x: 48, y: 100, w: 120, h: 150 };
+      ctx.save();
+      roundRect(ctx, PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h, 10);
+      ctx.clip();
+      if (userPhoto) {
+        const ir = userPhoto.width / userPhoto.height;
+        const sr = PHOTO.w / PHOTO.h;
+        let sx, sy, sw, sh;
+        if (ir > sr) {
+          sh = userPhoto.height; sw = sh * sr;
+          sx = (userPhoto.width - sw) / 2; sy = 0;
+        } else {
+          sw = userPhoto.width; sh = sw / sr;
+          sx = 0; sy = (userPhoto.height - sh) / 2;
+        }
+        ctx.drawImage(userPhoto, sx, sy, sw, sh, PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h);
+      } else {
+        ctx.fillStyle = "#160825";
+        ctx.fillRect(PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "12px system-ui,sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("NO PHOTO", PHOTO.x + PHOTO.w/2, PHOTO.y + PHOTO.h/2);
+      }
+      ctx.restore();
+      ctx.strokeStyle = "rgba(236,72,153,0.45)";
+      ctx.lineWidth = 2;
+      roundRect(ctx, PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h, 10);
+      ctx.stroke();
+
+      // Stamp on photo
+      if (stampPos && stampQuality) {
+        const sx = PHOTO.x + stampPos.x * PHOTO.w;
+        const sy = PHOTO.y + stampPos.y * PHOTO.h;
+        drawSeal(ctx, sx, sy, stampQuality, 0.55);
+      }
+
+      // Info
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "14px system-ui,sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`性别：${gender}`, 190, 120);
+      const modeText = { solo: "单人模式", other: "TA来选", guess: "互猜" }[mode] || "单人";
+      ctx.fillText(`玩法：${modeText}`, 190, 144);
+
+      const level = getLevel();
+      document.getElementById("resultRank").textContent = "色批驾照 · " + level.rank + " 级";
+      document.getElementById("resultTitle").textContent = level.name;
+
+      ctx.fillStyle = "#f472b6";
+      ctx.font = "bold 32px system-ui,sans-serif";
+      ctx.fillText(level.rank, 190, 200);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 20px system-ui,sans-serif";
+      ctx.fillText(level.name, 190, 232);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "14px system-ui,sans-serif";
+      ctx.fillText(`已认证项目：${selected.size} 项`, 190, 262);
+
+      // Sample tags
+      const selectedTexts = [...selected].map(i => ALL_ITEMS[i]?.text || "").filter(Boolean).slice(0, 6);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "12px system-ui,sans-serif";
+      ctx.fillText("代表项目：", 48, 290);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "13px system-ui,sans-serif";
+      selectedTexts.forEach((t, i) => {
+        const short = t.length > 14 ? t.slice(0, 13) + "…" : t;
+        ctx.fillText("· " + short, 48 + (i % 2) * 300, 315 + Math.floor(i / 2) * 24);
+      });
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "11px system-ui,sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("仅供娱乐 · 数据仅存本机 · 请尊重边界", w / 2, h - 26);
+    }
+
+    function drawSeal(ctx, x, y, quality, scale) {
+      scale = scale || 1;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-0.16);
+      ctx.scale(scale, scale);
+
+      let color, text, alpha;
+      switch (quality) {
+        case "perfect":
+          color = "#34d399";
+          text = "寸止成功";
+          alpha = 0.92;
+          break;
+        case "edge":
+          color = "#c4b5fd";
+          text = "极限边缘";
+          alpha = 0.85;
+          break;
+        case "early":
+          color = "#fbbf24";
+          text = "发虚";
+          alpha = 0.55;
+          break;
+        default:
+          color = "#f87171";
+          text = "没忍住";
+          alpha = 0.7;
+      }
+
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 52, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 42, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.font = "bold 14px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, 0, -5);
+
+      ctx.font = "10px system-ui, sans-serif";
+      ctx.fillText("SEAL", 0, 14);
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function downloadLicense() {
+      const canvas = document.getElementById("licenseCanvas");
+      const link = document.createElement("a");
+      link.download = `色批驾照-${Date.now()}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function copyShareLink() {
+      const data = [...selected].join(",");
+      const url = new URL(location.href);
+      url.search = "";
+      url.searchParams.set("s", data);
+      url.searchParams.set("g", gender);
+      url.searchParams.set("q", stampQuality || "perfect");
+
+      const shareUrl = url.toString();
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        alert("分享链接已复制（不含名字）");
+      }).catch(() => {
+        prompt("复制这个链接：", shareUrl);
+      });
+    }
+
+    function restart() {
+      selected.clear();
+      stampQuality = null;
+      stampPos = null;
+      userPhoto = null;
+      document.getElementById("stageResult").classList.add("hidden");
+      document.getElementById("stageStart").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Import from share / invite link
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const play = params.get("play");
+      if (play === "for_other") {
+        isHelperMode = true;
+        gender = params.get("g") || "男";
+        mode = "other";
+        return;
+      }
+      const s = params.get("s");
+      if (s) {
+        s.split(",").forEach(id => {
+          const n = Number(id);
+          if (!isNaN(n) && n >= 0 && n < ALL_ITEMS.length) selected.add(n);
+        });
+        gender = params.get("g") || "男";
+        stampQuality = params.get("q") || "perfect";
+        // if result data present, could auto-show result after age gate
+      }
+    })();
+  </script>
+</body>
+</html>
